@@ -1,5 +1,16 @@
 # 依賴安全修補
 
+## 2026-12-16
+
+- Next.js 與 `eslint-config-next` 由 16.4.6 升級至 16.5.2，修正 16.5.2 release notes 列出的 8 項公告：high 為 GHSA-4f2j-f7g9-g3gf（Server Action redirect 鏈洩漏平台憑證）、GHSA-rq6j-fh97-5944（不安全的 distDir 暴露建置產物與 Server Action 加密金鑰）、GHSA-88fg-wmqf-r2vf（串流 Route Handler 的 HEAD 處理 DoS）、GHSA-8887-pcm3-cj28（Image Optimization 的 TIFF DoS）、GHSA-7v27-pfr2-q832（自架 Image Optimization DoS）；medium 為 GHSA-v7pf-f7p7-pj9g（跨來源 link prefetch XSS）、GHSA-v3w4-h9c5-whmh（重複 query 參數繞過 middleware / proxy 授權）、GHSA-ccxq-p9j9-rxm5（Turbopack 字型下載信任遭入侵的 CA）。影響範圍皆為 `>=16.0.0 <=16.5.1`。公告發布當下尚未收錄於 GitHub Advisory Database，`pnpm audit` 不會列出，因此依 release notes 主動升級。16.4 沒有 backport 版本。
+- 16.5 移除 `experimental.lockDistDir`，本專案 `next.config.ts` 未使用，不受影響。
+- `vite-plugin-storybook-nextjs` 仍固定 `@next/env` 16.4.1（僅 Storybook 開發時使用），不在上述公告範圍內。
+- `eslint → cross-spawn` 7.0.6 的 critical 公告（GHSA-ghv9-86vm-4v8m）與兩項 high 公告（GHSA-m6qr-m48x-3xhh、GHSA-w3gc-668g-rf8f，Windows 參數／指令注入）：新增 override `cross-spawn@>=7.0.0 <7.1.1: 7.1.2`。最新版 eslint 10.17.0 仍宣告 `^7.0.6`，升級 eslint 無法修正，因此以 override 處理，維持 7.x 主版本。
+- `storybook → ws` 8.22.0 與 `@storybook/addon-vitest → @vitest/browser → ws` 8.21.0 的 high 公告（GHSA-37g9-w4hg-h9qr）：override 由 `<8.20.1` 改為 `ws@>=8.0.0 <8.23.0: '>=8.23.0'`，解析為 8.23.2。
+- Storybook 開發依賴的 `semver` ReDoS 公告（GHSA-rfgr-cjwv-66j6，moderate）：新增 override `semver@>=6.0.0 <6.3.2: 6.3.2`（`react-docgen → @babel/core`）與 `semver@>=7.0.0 <7.8.6: 7.8.6`（`vite-plugin-storybook-nextjs`）。
+- `glob → minimatch` 11.0.9 的 low 公告（GHSA-3924-r96c-gp9w）：override 由 `<11.0.1` 改為 `minimatch@>=7.0.0 <11.0.10: '>=11.0.10'`，解析為 11.0.13。
+- `pnpm audit` 與 `pnpm audit --prod --audit-level high` 皆為 `No known vulnerabilities found`（allowlist 項目除外）。
+
 ## 2026-11-25
 
 - `prisma → @prisma/config → effect` 的 high 公告（GHSA-7589-6fvf-x4pw，Schema.TemplateLiteral ReDoS）：新增 override `effect@<3.22.1: 3.22.5`，維持 3.x 主版本。修補前 CI 的 `pnpm audit --prod --audit-level high` 會因此失敗。
